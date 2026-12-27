@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f6bab">
+<title>肘关节僵硬病例数据采集</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --brand:#0f6bab;--brand2:#12a0a0;--ink:#1d2b36;--muted:#6b7c8c;
+  --line:#e3e9ef;--bg:#f4f7fa;--card:#fff;--ok:#2e9e6b;--danger:#d9534f;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-text-size-adjust:100%;
+}
+header{
+  background:linear-gradient(135deg,#0f6bab,#12a0a0);color:#fff;
+  padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(15,107,171,.18);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{
+  width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.18);
+  display:grid;place-items:center;font-size:19px;font-weight:700;flex:0 0 auto;
+  border:1px solid rgba(255,255,255,.35)
+}
+header h1{margin:0;font-size:16px;font-weight:650;letter-spacing:.3px}
+header p{margin:1px 0 0;font-size:11.5px;opacity:.82}
+.hdr-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn{
+  border:1px solid transparent;border-radius:8px;padding:7px 12px;font-size:13px;
+  cursor:pointer;background:var(--brand);color:#fff;font-family:inherit;white-space:nowrap;
+  transition:.15s;line-height:1.3
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff}
+.btn.line{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:7px}
+.btn.danger{background:#fff;border-color:#f0c9c7;color:var(--danger)}
+.btn.ok{background:var(--ok)}
+nav.tabs{
+  display:flex;gap:4px;padding:8px 12px 0;background:#fff;border-bottom:1px solid var(--line);
+  overflow-x:auto;position:sticky;top:62px;z-index:25
+}
+nav.tabs button{
+  border:0;background:transparent;padding:9px 12px;font-size:13.5px;color:var(--muted);
+  cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;white-space:nowrap
+}
+nav.tabs button.active{color:var(--brand);font-weight:650;border-bottom-color:var(--brand)}
+.badge{
+  display:inline-block;min-width:17px;padding:0 5px;border-radius:9px;background:#e8f1f8;
+  color:var(--brand);font-size:11px;line-height:17px;text-align:center;margin-left:3px
+}
+main{padding:12px;max-width:1180px;margin:0 auto 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{
+  margin:0 0 12px;font-size:14px;font-weight:650;color:var(--brand);
+  display:flex;align-items:center;gap:7px
+}
+.card h2::before{content:"";width:3px;height:14px;border-radius:2px;background:linear-gradient(180deg,#0f6bab,#12a0a0)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:11px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.wide{grid-column:1/-1}
+.field label{font-size:12.5px;color:#40556b;display:flex;align-items:center;gap:4px}
+.field label em{color:var(--danger);font-style:normal}
+.unit{color:#9aa9b7;font-size:11px}
+input,select,textarea{
+  width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;
+  font-family:inherit;color:var(--ink);background:#fdfefe;transition:.15s;outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(15,107,171,.1)}
+input[readonly]{background:#f2f6f9;color:#5c7285;font-weight:600}
+textarea{min-height:62px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip input{display:none}
+.chip span{
+  display:inline-block;border:1px solid var(--line);background:#fbfdfe;border-radius:20px;
+  padding:5px 11px;font-size:12.5px;color:#4a6075;cursor:pointer;transition:.15s;user-select:none
+}
+.chip input:checked+span{background:var(--brand);border-color:var(--brand);color:#fff}
+.savebar{
+  position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  padding:9px 12px;display:flex;gap:8px;justify-content:flex-end;z-index:28;backdrop-filter:blur(6px)
+}
+.savebar .hint{margin-right:auto;font-size:12px;color:var(--muted);align-self:center}
+.editbar{
+  background:#fff8e8;border:1px solid #f0dcb0;color:#8a6512;border-radius:9px;padding:8px 12px;
+  font-size:12.5px;margin-bottom:10px;display:none
+}
+.editbar.on{display:block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.toolbar input[type=search]{flex:1;min-width:180px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:940px;font-size:12.8px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #eef2f6;white-space:nowrap}
+th{background:#f6f9fc;color:#4a6075;font-weight:600;position:sticky;top:0;font-size:12.2px}
+tbody tr:hover{background:#f8fbfe}
+td.num{font-variant-numeric:tabular-nums}
+.empty{padding:36px 12px;text-align:center;color:#93a3b2;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px}
+.kpi span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.kpi strong{font-size:22px;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums}
+.kpi small{font-size:11.5px;color:#93a3b2;margin-left:3px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:grid;grid-template-columns:118px 1fr 54px;gap:8px;align-items:center;font-size:12.5px}
+.bl{color:#4a6075;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{background:#eef3f8;border-radius:6px;height:9px;overflow:hidden}
+.bt i{display:block;height:100%;background:linear-gradient(90deg,#0f6bab,#12a0a0);border-radius:6px}
+.bv{text-align:right;color:#5c7285;font-variant-numeric:tabular-nums;font-size:12px}
+.help h3{font-size:13.5px;margin:16px 0 6px;color:#2a4358}
+.help p,.help li{font-size:13px;color:#4a6075;margin:5px 0}
+.help ul{padding-left:20px;margin:5px 0}
+.help .tip{background:#f2f8fd;border-left:3px solid var(--brand);padding:9px 12px;border-radius:0 8px 8px 0;font-size:12.5px;color:#3c5a72}
+.help table{min-width:0;font-size:12.5px}
+.toast{
+  position:fixed;left:50%;bottom:74px;transform:translate(-50%,14px);background:rgba(29,43,54,.94);
+  color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:60;max-width:86vw;text-align:center
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+@media (max-width:640px){
+  main{padding:10px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  header h1{font-size:14.5px}
+  .bar-row{grid-template-columns:88px 1fr 46px}
+  .btn{padding:7px 10px}
+}
+@media print{
+  header,nav.tabs,.savebar,.toolbar,.hdr-actions{display:none!important}
+  body{background:#fff}
+  main{margin:0;max-width:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">肘</div>
+    <div>
+      <h1>肘关节僵硬病例数据采集</h1>
+      <p>结构化录入 · 术前术后对照 · 本机保存</p>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <button class="btn ghost sm" id="btnCSV">导出 CSV</button>
+    <button class="btn ghost sm" id="btnBackup">备份</button>
+    <button class="btn ghost sm" id="btnImport">导入</button>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="form" class="active">录入</button>
+  <button data-tab="list">病例列表<span class="badge" id="cntBadge">0</span></button>
+  <button data-tab="stats">统计概览</button>
+  <button data-tab="help">字段说明</button>
+</nav>
+
+<main>
+  <!-- 录入 -->
+  <section id="view-form">
+    <div class="editbar" id="editBar">正在编辑：<b id="editTitle"></b> —— 保存后覆盖原记录</div>
+    <div id="formArea"></div>
+  </section>
+
+  <!-- 列表 -->
+  <section id="view-list" class="hide">
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="搜索编号 / 姓名 / 诊断 …">
+      <button class="btn line sm" id="btnNew">＋ 新建病例</button>
+      <button class="btn line sm" id="btnDemo">插入演示数据</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>编号</th><th>姓名</th><th>性别</th><th>年龄</th><th>患侧</th>
+            <th>病因</th><th>手术日期</th><th>术前ROM</th><th>末次ROM</th>
+            <th>MEPS</th><th style="text-align:right">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 统计 -->
+  <section id="view-stats" class="hide"></section>
+
+  <!-- 说明 -->
+  <section id="view-help" class="hide">
+    <div class="card help">
+      <h2>使用说明</h2>
+      <ol>
+        <li>在「录入」页按 5 个分组逐项填写，病例编号为必填且不可重复；带「自动」标记的字段（BMI、总活动度）由系统计算。</li>
+        <li>点「保存记录」后自动跳转列表；点行尾「编辑」可修改，点「删除」需二次确认。</li>
+        <li>数据保存在本机浏览器（localStorage），不上传任何服务器。更换设备、清理浏览器数据会丢失，请定期点右上角「备份」导出 JSON。</li>
+        <li>「导出 CSV」生成带 BOM 的 UTF-8 文件，可直接用 Excel / WPS 打开做统计，也可导入 SPSS、R。</li>
+        <li>换到新设备时用「备份」文件 + 「导入」即可恢复；同一编号会被新记录覆盖。</li>
+      </ol>
+
+      <h3>关键口径</h3>
+      <ul>
+        <li><b>屈曲 / 伸展缺失</b>：均填正数。伸展缺失=不能完全伸直相差的角度（如伸至 −30° 记 30）。</li>
+        <li><b>总活动度</b> = 屈曲 − 伸展缺失。</li>
+        <li><b>MEPS（Mayo 肘关节功能评分）</b>满分 100：优 ≥90，良 75–89，中 60–74，差 &lt;60。</li>
+        <li><b>异位骨化 Hastings 分级</b>：Ⅰ 级累及关节外软组织；ⅡA 关节外骨化；ⅡB 关节内骨化；ⅡC 关节内+关节外；Ⅲ 级伴关节面破坏或关节强直。</li>
+      </ul>
+
+      <h3>可扩展方向</h3>
+      <ul>
+        <li>多人多中心同时录入 → 接云端数据库（带账号与权限），手机端扫码即用。</li>
+        <li>需要微信小程序形态、扫码填表、随访推送 → 可在此表单结构上平移为小程序页面。</li>
+        <li>需要自动生成随访提醒、缺失值检查、图表报告 → 可加规则引擎与 PDF 导出。</li>
+      </ul>
+
+      <div class="tip">本页面为纯前端单文件，双击即可离线使用；也可发布成链接，手机浏览器打开后「添加到主屏幕」，用起来与小程序一致。</div>
+    </div>
+  </section>
+</main>
+
+<div class="savebar" id="savebar">
+  <span class="hint" id="saveHint">未改动</span>
+  <button class="btn line" id="btnReset">清空表单</button>
+  <button class="btn ok" id="btnSave">保存记录</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 数据结构 ============ */
+const SCHEMA=[
+ {title:'一、基本信息',fields:[
+  {k:'code',label:'病例编号',type:'text',req:true,ph:'如 E001'},
+  {k:'name',label:'姓名 / 缩写',type:'text',ph:'可填缩写以保护隐私'},
+  {k:'gender',label:'性别',type:'select',options:['男','女']},
+  {k:'age',label:'年龄',type:'number',unit:'岁'},
+  {k:'height',label:'身高',type:'number',unit:'cm',calc:1},
+  {k:'weight',label:'体重',type:'number',unit:'kg',calc:1},
+  {k:'bmi',label:'BMI（自动）',type:'number',readonly:true,unit:'kg/m²'},
+  {k:'phone',label:'联系电话',type:'text',ph:'可选'},
+  {k:'occupation',label:'职业',type:'text'},
+  {k:'dominant',label:'优势手',type:'select',options:['右','左','双手']},
+  {k:'side',label:'患侧',type:'select',options:['左','右','双侧']},
+  {k:'comorbid',label:'合并症 / 危险因素',type:'multi',wide:true,options:['无','糖尿病','高血压','骨质疏松','类风湿','吸烟史','激素使用','其他']}
+ ]},
+ {title:'二、病因与既往史',fields:[
+  {k:'etiology',label:'僵硬病因',type:'select',options:['创伤后','手术后','烧伤后','骨关节炎','类风湿性','先天性/发育性','异位骨化','其他']},
+  {k:'injuryDate',label:'受伤 / 起病日期',type:'date'},
+  {k:'duration',label:'僵硬病程',type:'number',unit:'月'},
+  {k:'primaryInjury',label:'原始损伤',type:'multi',wide:true,options:['肱骨远端骨折','桡骨头骨折','尺骨鹰嘴骨折','冠突骨折','肘关节脱位','恐怖三联征','韧带损伤','无骨折']},
+  {k:'prevOp',label:'既往手术次数',type:'number',unit:'次'},
+  {k:'prevOpDate',label:'末次手术日期',type:'date'},
+  {k:'implant',label:'内固定状态',type:'select',options:['无内固定','已取出','存留']},
+  {k:'hoGrade',label:'异位骨化（Hastings）',type:'select',options:['无','Ⅰ级','ⅡA','ⅡB','ⅡC','Ⅲ级']},
+  {k:'nerve',label:'神经受累',type:'multi',options:['无','尺神经','桡神经','正中神经']},
+  {k:'skin',label:'皮肤软组织条件',type:'select',options:['良好','瘢痕','贴骨瘢痕','窦道','植皮区','皮瓣区']}
+ ]},
+ {title:'三、术前评估',fields:[
+  {k:'preFlexion',label:'屈曲角度',type:'number',unit:'°',calc:1},
+  {k:'preExtension',label:'伸展缺失',type:'number',unit:'°',calc:1},
+  {k:'preROM',label:'总活动度（自动）',type:'number',readonly:true,unit:'°'},
+  {k:'prePro',label:'旋前',type:'number',unit:'°'},
+  {k:'preSup',label:'旋后',type:'number',unit:'°'},
+  {k:'preMEPS',label:'MEPS 评分',type:'number',unit:'分'},
+  {k:'preDASH',label:'DASH 评分',type:'number',unit:'分'},
+  {k:'preVAS',label:'疼痛 VAS',type:'number',unit:'分 0-10'},
+  {k:'preGrip',label:'握力',type:'number',unit:'kg'}
+ ]},
+ {title:'四、手术情况',fields:[
+  {k:'opDate',label:'手术日期',type:'date'},
+  {k:'opType',label:'松解方式',type:'select',options:['开放松解','关节镜松解','关节镜辅助下开放松解']},
+  {k:'approach',label:'手术入路',type:'select',options:['后正中','后外侧','外侧 Kocher','内侧','内外侧联合','前侧']},
+  {k:'hoResect',label:'异位骨化切除',type:'select',options:['不适用','是（完全）','是（部分）','否']},
+  {k:'ulnar',label:'尺神经处理',type:'select',options:['未处理','原位保护','皮下前置','肌下前置','单纯松解']},
+  {k:'fixator',label:'铰链外固定架',type:'select',options:['否','是']},
+  {k:'opTime',label:'手术时间',type:'number',unit:'min'},
+  {k:'blood',label:'出血量',type:'number',unit:'ml'},
+  {k:'tourniquet',label:'止血带时间',type:'number',unit:'min'},
+  {k:'softTissue',label:'软组织处理',type:'multi',wide:true,options:['无','游离植皮','局部皮瓣','带蒂肌瓣','游离皮瓣']},
+  {k:'intraComp',label:'术中情况 / 并发症',type:'textarea',wide:true,ph:'如关节面破坏、骨缺损、尺神经暴露等'}
+ ]},
+ {title:'五、术后与随访',fields:[
+  {k:'drain',label:'引流',type:'select',options:['无','1 根','2 根及以上']},
+  {k:'cpm',label:'CPM 使用',type:'select',options:['是','否']},
+  {k:'rehabStart',label:'康复开始（术后第几天）',type:'number',unit:'天'},
+  {k:'los',label:'住院天数',type:'number',unit:'天'},
+  {k:'complication',label:'术后并发症',type:'multi',wide:true,options:['无','血肿','感染','神经损伤','伤口愈合不良','再僵硬','异位骨化复发','其他']},
+  {k:'fuMonth',label:'随访时长',type:'number',unit:'月'},
+  {k:'fuFlexion',label:'末次屈曲',type:'number',unit:'°',calc:1},
+  {k:'fuExt',label:'末次伸展缺失',type:'number',unit:'°',calc:1},
+  {k:'fuROM',label:'末次总活动度（自动）',type:'number',readonly:true,unit:'°'},
+  {k:'fuMEPS',label:'末次 MEPS',type:'number',unit:'分'},
+  {k:'fuDASH',label:'末次 DASH',type:'number',unit:'分'},
+  {k:'fuVAS',label:'末次 VAS',type:'number',unit:'分 0-10'},
+  {k:'reop',label:'二次手术',type:'select',options:['否','是']},
+  {k:'reopReason',label:'二次手术原因',type:'text'},
+  {k:'notes',label:'备注',type:'textarea',wide:true}
+ ]}
+];
+
+const KEY='elbow_stiffness_v1';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+let records=[];
+let editingId=null;
+
+/* ============ 工具 ============ */
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function num(v){const n=parseFloat(v);return isNaN(n)?null:n}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmt(n,d=1){return n==null||isNaN(n)?'—':Number(n).toFixed(d).replace(/\.0$/,'')}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2100)}
+function getField(k){for(const s of SCHEMA){const f=s.fields.find(x=>x.k===k);if(f)return f}return null}
+function allFields(){return SCHEMA.flatMap(s=>s.fields)}
+
+/* ============ 存储 ============ */
+function load(){
+  try{const raw=localStorage.getItem(KEY);records=raw?JSON.parse(raw):[]}
+  catch(e){records=[]}
+  if(!Array.isArray(records))records=[];
+}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(records))}
+  catch(e){toast('本地存储已满，请先导出备份')}
+}
+
+/* ============ 渲染表单 ============ */
+function fieldHTML(f){
+  const id='f_'+f.k;
+  const req=f.req?' <em>*</em>':'';
+  if(f.type==='multi'){
+    return '<div class="field'+(f.wide?' wide':'')+'"><label>'+esc(f.label)+'</label>'+
+      '<div class="chips" data-k="'+f.k+'">'+f.options.map(o=>
+        '<label class="chip"><input type="checkbox" value="'+esc(o)+'"><span>'+esc(o)+'</span></label>').join('')+
+      '</div></div>';
+  }
+  if(f.type==='select'){
+    return '<div class="field'+(f.wide?' wide':'')+'"><label for="'+id+'">'+esc(f.label)+req+'</label>'+
+      '<select id="'+id+'" data-k="'+f.k+'"><option value="">请选择</option>'+
+      f.options.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select></div>';
+  }
+  if(f.type==='textarea'){
+    return '<div class="field wide"><label for="'+id+'">'+esc(f.label)+'</label>'+
+      '<textarea id="'+id+'" data-k="'+f.k+'" placeholder="'+esc(f.ph||'')+'"></textarea></div>';
+  }
+  const step=f.type==='number'?' step="0.1"':'';
+  return '<div class="field'+(f.wide?' wide':'')+'"><label for="'+id+'">'+esc(f.label)+
+    (f.unit?' <span class="unit">('+esc(f.unit)+')</span>':'')+req+'</label>'+
+    '<input id="'+id+'" data-k="'+f.k+'" type="'+f.type+'"'+step+
+    (f.readonly?' readonly':'')+' placeholder="'+esc(f.ph||'')+'" autocomplete="off"></div>';
+}
+
+function renderForm(){
+  $('#formArea').innerHTML=SCHEMA.map(s=>
+    '<section class="card"><h2>'+esc(s.title)+'</h2><div class="grid">'+
+    s.fields.map(fieldHTML).join('')+'</div></section>').join('');
+  $$('#formArea input,#formArea select,#formArea textarea').forEach(el=>{
+    el.addEventListener('input',()=>{updateCalc();$('#saveHint').textContent='有未保存的修改'});
+    el.addEventListener('change',()=>{updateCalc();$('#saveHint').textContent='有未保存的修改'});
+  });
+  $$('#formArea .chips input').forEach(el=>{
+    el.addEventListener('change',()=>{$('#saveHint').textContent='有未保存的修改'});
+  });
+}
+
+function setVal(k,v){
+  const el=document.querySelector('#formArea [data-k="'+k+'"]');
+  if(el&&!el.classList.contains('chips'))el.value=v==null?'':v;
+}
+
+function readForm(){
+  const d={};
+  $$('#formArea [data-k]').forEach(el=>{
+    const k=el.dataset.k;
+    if(el.classList.contains('chips')){
+      d[k]=[...el.querySelectorAll('input:checked')].map(i=>i.value).join('、');
+    }else{
+      d[k]=(el.value||'').trim();
+    }
+  });
+  return d;
+}
+
+function updateCalc(){
+  const d=readForm();
+  const h=num(d.height),w=num(d.weight);
+  setVal('bmi',(h&&w)?(w/Math.pow(h/100,2)).toFixed(1):'');
+  const pf=num(d.preFlexion),pe=num(d.preExtension);
+  setVal('preROM',(pf!==null&&pe!==null)?(pf-pe).toFixed(1):'');
+  const ff=num(d.fuFlexion),fe=num(d.fuExt);
+  setVal('fuROM',(ff!==null&&fe!==null)?(ff-fe).toFixed(1):'');
+}
+
+function fillForm(r){
+  $$('#formArea [data-k]').forEach(el=>{
+    const k=el.dataset.k,v=r?r[k]:'';
+    if(el.classList.contains('chips')){
+      const vals=String(v||'').split('、').filter(Boolean);
+      el.querySelectorAll('input').forEach(i=>{i.checked=vals.includes(i.value)});
+    }else{
+      el.value=v==null?'':v;
+    }
+  });
+  updateCalc();
+}
+
+function resetForm(){
+  editingId=null;
+  fillForm(null);
+  $('#editBar').classList.remove('on');
+  $('#saveHint').textContent='未改动';
+}
+
+/* ============ 保存 ============ */
+function saveRecord(){
+  const d=readForm();
+  if(!d.code){toast('请先填写病例编号');$('#f_code').focus();return}
+  const dup=records.find(r=>r.code===d.code&&r._id!==editingId);
+  if(dup){toast('编号 '+d.code+' 已存在，请改用其它编号');return}
+  if(editingId){
+    const i=records.findIndex(r=>r._id===editingId);
+    if(i>-1)records[i]=Object.assign({},records[i],d,{_updated:new Date().toISOString()});
+    toast('已更新 '+d.code);
+  }else{
+    records.unshift(Object.assign({_id:uid(),_created:new Date().toISOString()},d));
+    toast('已保存 '+d.code);
+  }
+  persist();resetForm();renderList();renderStats();switchTab('list');
+}
+
+function editRecord(id){
+  const r=records.find(x=>x._id===id);
+  if(!r)return;
+  editingId=id;
+  fillForm(r);
+  $('#editBar').classList.add('on');
+  $('#editTitle').textContent=r.code+(r.name?'（'+r.name+'）':'');
+  $('#saveHint').textContent='编辑中';
+  switchTab('form');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function delRecord(id){
+  const r=records.find(x=>x._id===id);
+  if(!r)return;
+  if(!confirm('确认删除病例 '+r.code+' ？此操作不可撤销。'))return;
+  records=records.filter(x=>x._id!==id);
+  persist();renderList();renderStats();
+  if(editingId===id)resetForm();
+  toast('已删除');
+}
+
+/* ============ 列表 ============ */
+function renderList(){
+  $('#cntBadge').textContent=records.length;
+  const q=($('#search').value||'').trim().toLowerCase();
+  const list=records.filter(r=>!q||Object.keys(r).some(k=>String(r[k]).toLowerCase().includes(q)));
+  const tb=$('#tbody');
+  if(!list.length){
+    tb.innerHTML='<tr><td colspan="11"><div class="empty">'+(records.length?'没有匹配的记录':'还没有数据，去「录入」页添加第一例')+'</div></td></tr>';
+    return;
+  }
+  tb.innerHTML=list.map(r=>{
+    const pre=num(r.preROM),fu=num(r.fuROM);
+    return '<tr>'+
+      '<td><b>'+esc(r.code)+'</b></td>'+
+      '<td>'+esc(r.name||'—')+'</td>'+
+      '<td>'+esc(r.gender||'—')+'</td>'+
+      '<td class="num">'+esc(r.age||'—')+'</td>'+
+      '<td>'+esc(r.side||'—')+'</td>'+
+      '<td>'+esc(r.etiology||'—')+'</td>'+
+      '<td>'+esc(r.opDate||'—')+'</td>'+
+      '<td class="num">'+fmt(pre)+'</td>'+
+      '<td class="num">'+fmt(fu)+'</td>'+
+      '<td class="num">'+esc(r.fuMEPS||'—')+'</td>'+
+      '<td style="text-align:right;white-space:nowrap">'+
+        '<button class="btn line sm" data-edit="'+r._id+'">编辑</button> '+
+        '<button class="btn danger sm" data-del="'+r._id+'">删除</button></td>'+
+    '</tr>';
+  }).join('');
+}
+
+/* ============ 统计 ============ */
+function avgOf(key){
+  const v=records.map(r=>num(r[key])).filter(x=>x!==null);
+  return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+}
+function distBy(key,multi){
+  const f=getField(key);
+  const opts=(f&&f.options)||[];
+  const map=new Map(opts.map(o=>[o,0]));
+  records.forEach(r=>{
+    const val=r[key];if(!val)return;
+    const parts=multi?String(val).split('、'):[String(val)];
+    parts.forEach(p=>{if(!p)return;map.set(p,(map.get(p)||0)+1)});
+  });
+  return [...map.entries()].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+}
+function barsCard(title,data,unit){
+  if(!data.length)return '<div class="card"><h2>'+esc(title)+'</h2><div class="empty">暂无数据</div></div>';
+  const max=Math.max(...data.map(d=>d[1]),1);
+  const total=data.reduce((a,b)=>a+b[1],0);
+  return '<div class="card"><h2>'+esc(title)+'</h2><div class="bars">'+data.map(([k,v])=>
+    '<div class="bar-row"><span class="bl" title="'+esc(k)+'">'+esc(k)+'</span>'+
+    '<div class="bt"><i style="width:'+(v/max*100)+'%"></i></div>'+
+    '<span class="bv">'+v+(total?' ('+Math.round(v/total*100)+'%)':'')+'</span></div>').join('')+
+    '</div></div>';
+}
+
+function renderStats(){
+  const box=$('#view-stats');
+  if(!records.length){
+    box.innerHTML='<div class="card"><h2>统计概览</h2><div class="empty">还没有数据，录入后这里会自动汇总</div></div>';
+    return;
+  }
+  const n=records.length;
+  const avgAge=avgOf('age');
+  const avgFu=avgOf('fuMonth');
+  const delta=(()=>{
+    const v=records.map(r=>{const a=num(r.preROM),b=num(r.fuROM);return (a!==null&&b!==null)?b-a:null}).filter(x=>x!==null);
+    return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+  })();
+  const meps=records.map(r=>num(r.fuMEPS)).filter(x=>x!==null);
+  const good=meps.filter(x=>x>=75).length;
+  const grade=[['优（≥90）',0],['良（75–89）',0],['中（60–74）',0],['差（<60）',0]];
+  meps.forEach(x=>{
+    if(x>=90)grade[0][1]++;else if(x>=75)grade[1][1]++;else if(x>=60)grade[2][1]++;else grade[3][1]++;
+  });
+
+  const kpis=
+    '<div class="kpis">'+
+      '<div class="kpi"><span>病例总数</span><strong>'+n+'</strong><small>例</small></div>'+
+      '<div class="kpi"><span>平均年龄</span><strong>'+fmt(avgAge)+'</strong><small>岁</small></div>'+
+      '<div class="kpi"><span>平均随访</span><strong>'+fmt(avgFu)+'</strong><small>月</small></div>'+
+      '<div class="kpi"><span>平均 ROM 改善</span><strong>'+(delta==null?'—':(delta>=0?'+':'')+fmt(delta))+'</strong><small>°</small></div>'+
+      '<div class="kpi"><span>MEPS 优良率</span><strong>'+(meps.length?Math.round(good/meps.length*100):'—')+'</strong><small>%</small></div>'+
+    '</div>';
+
+  const romCard='<div class="card"><h2>活动度与评分（均数）</h2><div class="bars">'+
+    [['术前总活动度',num(avgOf('preROM')),'°'],['末次总活动度',num(avgOf('fuROM')),'°'],
+     ['术前 MEPS',num(avgOf('preMEPS')),'分'],['末次 MEPS',num(avgOf('fuMEPS')),'分'],
+     ['术前 VAS',num(avgOf('preVAS')),'分'],['末次 VAS',num(avgOf('fuVAS')),'分']]
+    .map(([k,v,u])=>'<div class="bar-row"><span class="bl">'+k+'</span>'+
+      '<div class="bt"><i style="width:'+(v==null?0:Math.min(100,Math.max(2,v)))+'%"></i></div>'+
+      '<span class="bv">'+(v==null?'—':fmt(v))+(v==null?'':u)+'</span></div>').join('')+
+    '</div></div>';
+
+  box.innerHTML=kpis+
+    barsCard('性别分布',distBy('gender'))+
+    barsCard('患侧分布',distBy('side'))+
+    barsCard('病因构成',distBy('etiology'))+
+    barsCard('原始损伤（可多选）',distBy('primaryInjury',true))+
+    barsCard('松解方式',distBy('opType'))+
+    barsCard('异位骨化分级',distBy('hoGrade'))+
+    barsCard('术后并发症（可多选）',distBy('complication',true))+
+    barsCard('末次 MEPS 分级',grade.filter(g=>g[1]>0))+
+    romCard;
+}
+
+/* ============ 导入导出 ============ */
+function csvCell(v){
+  const s=String(v==null?'':v);
+  return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function download(name,content,type){
+  const blob=new Blob([content],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
+function exportCSV(){
+  if(!records.length){toast('暂无数据可导出');return}
+  const fields=allFields();
+  const header=fields.map(f=>f.label.replace('（自动）','')+(f.unit?'('+f.unit+')':''));
+  const lines=[header.map(csvCell).join(',')];
+  records.forEach(r=>{
+    lines.push(fields.map(f=>csvCell(r[f.k]||'')).join(','));
+  });
+  download('肘关节僵硬数据_'+today()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv');
+  toast('已导出 '+records.length+' 条');
+}
+function exportJSON(){
+  if(!records.length){toast('暂无数据可备份');return}
+  download('肘关节僵硬备份_'+today()+'.json',JSON.stringify({app:'elbow-stiffness',v:1,exported:new Date().toISOString(),records},null,2),'application/json');
+  toast('备份文件已生成');
+}
+function importJSON(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const obj=JSON.parse(e.target.result);
+      const arr=Array.isArray(obj)?obj:(obj.records||[]);
+      if(!Array.isArray(arr)||!arr.length){toast('文件格式不正确');return}
+      let add=0,upd=0;
+      arr.forEach(r=>{
+        if(!r||!r.code)return;
+        const i=records.findIndex(x=>x.code===r.code);
+        const rec=Object.assign({},r,{_id:r._id||uid()});
+        if(i>-1){records[i]=Object.assign({},records[i],rec);upd++}
+        else{records.push(rec);add++}
+      });
+      persist();renderList();renderStats();
+      toast('导入完成：新增 '+add+' 条，更新 '+upd+' 条');
+    }catch(err){toast('解析失败：'+err.message)}
+  };
+  reader.readAsText(file,'utf-8');
+}
+
+/* ============ 演示数据 ============ */
+function demoData(){
+  const samples=[
+    {code:'D001',name:'张*',gender:'男',age:'38',height:'175',weight:'78',side:'右',dominant:'右',etiology:'创伤后',
+     primaryInjury:'肱骨远端骨折',prevOp:'1',implant:'已取出',hoGrade:'ⅡA',duration:'14',
+     preFlexion:'85',preExtension:'40',preMEPS:'55',preDASH:'48',preVAS:'5',opDate:'2025-03-12',
+     opType:'开放松解',approach:'后外侧',hoResect:'是（完全）',ulnar:'皮下前置',cpm:'是',los:'5',
+     fuMonth:'12',fuFlexion:'130',fuExt:'10',fuMEPS:'85',fuDASH:'18',fuVAS:'1',complication:'无'},
+    {code:'D002',name:'李*',gender:'女',age:'52',height:'160',weight:'62',side:'左',dominant:'右',
+     etiology:'骨关节炎',duration:'36',implant:'无内固定',hoGrade:'无',nerve:'无',
+     preFlexion:'95',preExtension:'35',preMEPS:'60',preDASH:'42',preVAS:'6',opDate:'2025-06-05',
+     opType:'关节镜松解',approach:'后正中',ulnar:'未处理',cpm:'是',los:'3',
+     fuMonth:'6',fuFlexion:'125',fuExt:'15',fuMEPS:'78',fuDASH:'25',fuVAS:'2',complication:'无'}
+  ];
+  samples.forEach(s=>{
+    if(records.some(r=>r.code===s.code))return;
+    const rec=Object.assign({_id:uid(),_created:new Date().toISOString()},s);
+    rec.bmi=(num(rec.height)&&num(rec.weight))?(num(rec.weight)/Math.pow(num(rec.height)/100,2)).toFixed(1):'';
+    rec.preROM=(num(rec.preFlexion)!==null&&num(rec.preExtension)!==null)?(num(rec.preFlexion)-num(rec.preExtension)).toFixed(1):'';
+    rec.fuROM=(num(rec.fuFlexion)!==null&&num(rec.fuExt)!==null)?(num(rec.fuFlexion)-num(rec.fuExt)).toFixed(1):'';
+    records.push(rec);
+  });
+  persist();renderList();renderStats();
+  toast('已插入演示数据，可删除后正式录入');
+}
+
+/* ============ 切换 ============ */
+function switchTab(name){
+  ['form','list','stats','help'].forEach(t=>{
+    $('#view-'+t).classList.toggle('hide',t!==name);
+  });
+  $$('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  $('#savebar').classList.toggle('hide',name!=='form');
+  if(name==='list')renderList();
+  if(name==='stats')renderStats();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ============ 事件绑定 ============ */
+$('#tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tab]');
+  if(b)switchTab(b.dataset.tab);
+});
+$('#btnSave').addEventListener('click',saveRecord);
+$('#btnReset').addEventListener('click',()=>{
+  if(editingId&&!confirm('放弃对 '+$('#editTitle').textContent+' 的修改？'))return;
+  resetForm();toast('表单已清空');
+});
+$('#btnNew').addEventListener('click',()=>{resetForm();switchTab('form')});
+$('#btnDemo').addEventListener('click',demoData);
+$('#btnCSV').addEventListener('click',exportCSV);
+$('#btnBackup').addEventListener('click',exportJSON);
+$('#btnImport').addEventListener('click',()=>$('#fileInput').click());
+$('#fileInput').addEventListener('change',e=>{
+  const f=e.target.files[0];
+  if(f)importJSON(f);
+  e.target.value='';
+});
+$('#search').addEventListener('input',renderList);
+$('#tbody').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');
+  const dl=e.target.closest('[data-del]');
+  if(ed)editRecord(ed.dataset.edit);
+  if(dl)delRecord(dl.dataset.del);
+});
+
+/* ============ 启动 ============ */
+renderForm();
+load();
+renderList();
+renderStats();
+switchTab('form');
+window.addEventListener('beforeunload',e=>{
+  if(editingId||$('#saveHint').textContent.indexOf('未保存')>-1){e.preventDefault();e.returnValue=''}
+});
+</script>
+</body>
+</html>
